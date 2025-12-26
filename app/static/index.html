@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Todo App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            width: 350px;
+            border-radius: 8px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 8px;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            background: #4caf50;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #43a047;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .delete {
+            background: #e53935;
+        }
+
+        .delete:hover {
+            background: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📝 Todo List</h1>
+
+    <div class="input-row">
+        <input id="title" placeholder="New todo">
+        <button onclick="addTodo()">Add</button>
+    </div>
+
+    <ul id="list"></ul>
+</div>
+
+<script>
+async function loadTodos() {
+    const res = await fetch("/api/todos");
+    const todos = await res.json();
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    todos.forEach(t => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <span>${t.title}</span>
+            <button class="delete" onclick="deleteTodo(${t.id})">X</button>
+        `;
+        list.appendChild(li);
+    });
+}
+
+async function addTodo() {
+    const input = document.getElementById("title");
+    const title = input.value.trim();
+    if (!title) return;
+
+    await fetch("/api/todos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            id: Date.now(),
+            title: title,
+            completed: false
+        })
+    });
+
+    input.value = "";
+    loadTodos();
+}
+
+async function deleteTodo(id) {
+    await fetch(`/api/todos/${id}`, { method: "DELETE" });
+    loadTodos();
+}
+
+loadTodos();
+</script>
+</body>
+</html>
